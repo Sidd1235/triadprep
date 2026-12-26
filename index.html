@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TriadPrep — Shared Photo Dump</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fadeUp 0.18s ease-out forwards; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-[#000000] dark:text-[#f5f5f5] min-h-screen flex flex-col transition-colors duration-200">
+
+  <!-- ==================== STICKY HEADER ==================== -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-[#0a0a0a]/95 backdrop-blur-md border-b border-slate-200 dark:border-[#222222]">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Logo -->
+      <div class="flex items-center gap-2.5 shrink-0">
+        <div class="w-8 h-8 rounded-xl bg-indigo-500 text-white flex items-center justify-center shadow-sm shadow-indigo-500/20">
+          <i data-lucide="camera" class="w-4 h-4"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-base leading-none tracking-tight">TriadPrep</h1>
+          <p class="hidden sm:block text-[11px] text-slate-500 dark:text-[#a3a3a3] mt-0.5">Sidd • Satvik • Sreyanshu</p>
+        </div>
+      </div>
+
+      <!-- Right Actions -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Active User Switcher (Desktop) -->
+        <div class="hidden md:flex items-center bg-slate-100 dark:bg-[#121212] p-1 rounded-full border border-slate-200/80 dark:border-[#222222]">
+          <span class="text-[11px] text-slate-400 dark:text-[#737373] pl-2.5 pr-1.5 select-none">Viewing as:</span>
+          <button data-user="Sidd" class="user-btn px-3 py-1 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-indigo-400"></span> Sidd
+          </button>
+          <button data-user="Satvik" class="user-btn px-3 py-1 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Satvik
+          </button>
+          <button data-user="Sreyanshu" class="user-btn px-3 py-1 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-amber-400"></span> Sreyanshu
+          </button>
+        </div>
+
+        <!-- Active User Switcher (Mobile) -->
+        <div class="md:hidden relative">
+          <select id="mobileUserSelect" class="appearance-none bg-slate-100 dark:bg-[#171717] border border-slate-200 dark:border-[#2a2a2a] text-xs font-semibold rounded-xl pl-3 pr-7 py-2 focus:outline-none">
+            <option value="Sidd">Sidd</option>
+            <option value="Satvik">Satvik</option>
+            <option value="Sreyanshu">Sreyanshu</option>
+          </select>
+          <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-500 dark:text-[#a3a3a3] pointer-events-none absolute right-2 top-1/2 -translate-y-1/2"></i>
+        </div>
+
+        <!-- Theme Toggle -->
+        <button id="themeToggle" class="p-2 rounded-xl bg-slate-100 dark:bg-[#121212] border border-slate-200/80 dark:border-[#222222] text-slate-600 dark:text-[#a3a3a3] hover:bg-slate-200 dark:hover:bg-[#1c1c1c] dark:hover:text-[#f5f5f5] transition-colors" title="Toggle theme">
+          <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+        </button>
+
+        <!-- Upload CTA -->
+        <button id="openUploadBtn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white text-xs sm:text-sm font-semibold shadow-sm transition-all active:scale-[0.98]">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Drop Screenshot</span>
+          <span class="sm:hidden">Drop</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Wrapping Subject Pill Filter Bar -->
+    <div class="border-t border-slate-200/70 dark:border-[#222222] bg-white/70 dark:bg-[#000000]/95">
+      <div id="subjectTabs" class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center gap-2">
+        <!-- Rendered by JS -->
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1 space-y-10">
+
+    <!-- Subject Heading Row -->
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-4 border-b border-slate-200/80 dark:border-[#222222]">
+      <div>
+        <h2 id="currentSubjectTitle" class="text-2xl font-bold tracking-tight text-slate-900 dark:text-[#f5f5f5]">All Subjects</h2>
+        <p id="currentSubjectMeta" class="text-sm text-slate-500 dark:text-[#a3a3a3] mt-0.5">Grouped by date • Click any screenshot to read or add your note</p>
+      </div>
+      <a href="#subjectCommentsSection" id="jumpCommentsBtn" class="inline-flex items-center gap-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline self-start sm:self-auto">
+        <i data-lucide="message-square" class="w-3.5 h-3.5"></i>
+        <span id="jumpCommentsText">Comments (0)</span>
+      </a>
+    </div>
+
+    <!-- Date-Grouped Photo Dump -->
+    <div id="photoDumpContainer" class="space-y-9">
+      <!-- Populated by JS -->
+    </div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden py-16 text-center rounded-3xl border border-dashed border-slate-300 dark:border-[#2a2a2a] bg-white/50 dark:bg-[#0a0a0a]">
+      <i data-lucide="images" class="w-10 h-10 text-slate-300 dark:text-[#525252] mx-auto mb-3"></i>
+      <h3 class="font-semibold text-slate-700 dark:text-[#f5f5f5]">No screenshots in this subject yet</h3>
+      <p class="text-xs text-slate-500 dark:text-[#a3a3a3] mt-1 mb-4">Drop the first important question screenshot here.</p>
+      <button id="emptyUploadBtn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-semibold transition-colors">
+        <i data-lucide="plus" class="w-4 h-4"></i> Drop Screenshot
+      </button>
+    </div>
+
+    <!-- ==================== SUBJECT-WISE COMMENT SECTION ==================== -->
+    <section id="subjectCommentsSection" class="pt-6 border-t border-slate-200 dark:border-[#222222]">
+      <div class="bg-white dark:bg-[#0a0a0a] rounded-2xl border border-slate-200 dark:border-[#222222] overflow-hidden shadow-sm">
+        <div class="px-5 py-4 border-b border-slate-100 dark:border-[#222222] flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+              <i data-lucide="messages-square" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <h3 id="commentsHeaderTitle" class="font-bold text-sm sm:text-base text-slate-900 dark:text-[#f5f5f5]">General — Discussion</h3>
+              <p class="text-[11px] text-slate-500 dark:text-[#a3a3a3]">Subject-wise chat for Sidd, Satvik & Sreyanshu</p>
+            </div>
+          </div>
+          <span id="commentsCountBadge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-slate-100 dark:bg-[#171717] border border-transparent dark:border-[#2a2a2a] text-slate-600 dark:text-[#a3a3a3]">0 comments</span>
+        </div>
+
+        <!-- Comments List -->
+        <div id="subjectCommentsList" class="p-5 space-y-3.5 max-h-96 overflow-y-auto bg-slate-50/50 dark:bg-[#000000]">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Add Comment Form -->
+        <form id="subjectCommentForm" class="p-4 border-t border-slate-100 dark:border-[#222222] bg-white dark:bg-[#0a0a0a] flex flex-col sm:flex-row gap-2.5">
+          <div class="flex-1 flex items-center gap-2 bg-slate-100 dark:bg-[#171717] rounded-xl px-3 py-2 border border-slate-200/70 dark:border-[#2a2a2a] focus-within:border-indigo-400 transition-all">
+            <span id="commentAuthorDot" class="w-2.5 h-2.5 rounded-full bg-indigo-400 shrink-0" title="Posting as"></span>
+            <input
+              id="subjectCommentInput"
+              type="text"
+              placeholder="Write a comment..."
+              class="w-full bg-transparent text-sm focus:outline-none placeholder:text-slate-400 dark:placeholder:text-[#737373] dark:text-[#f5f5f5]"
+            />
+          </div>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white text-sm font-semibold inline-flex items-center justify-center gap-1.5 transition-colors shrink-0">
+            <i data-lucide="send" class="w-3.5 h-3.5"></i> Post
+          </button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== UPLOAD SCREENSHOT MODAL ==================== -->
+  <div id="uploadModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/80 backdrop-blur-xs">
+    <div class="w-full max-w-lg bg-white dark:bg-[#0a0a0a] rounded-3xl border border-slate-200 dark:border-[#222222] shadow-2xl overflow-hidden fade-up max-h-[92vh] flex flex-col">
+      <div class="px-6 py-4 border-b border-slate-200 dark:border-[#222222] flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-base dark:text-[#f5f5f5]">Drop Screenshot</h3>
+          <p class="text-xs text-slate-500 dark:text-[#a3a3a3]">Posting as <span id="uploadAsText" class="font-semibold text-indigo-500 dark:text-indigo-400">Sidd</span></p>
+        </div>
+        <button id="closeUploadModal" class="p-1.5 rounded-xl text-slate-400 dark:text-[#a3a3a3] hover:bg-slate-100 dark:hover:bg-[#1c1c1c]">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="uploadForm" class="p-6 space-y-4 overflow-y-auto">
+        <!-- Drop Zone -->
+        <div id="dropZone" class="border-2 border-dashed border-slate-300 dark:border-[#2a2a2a] hover:border-indigo-400 rounded-2xl p-5 text-center cursor-pointer bg-slate-50 dark:bg-[#121212] transition-colors">
+          <input id="fileInput" type="file" accept="image/*" class="hidden" />
+          <div id="dropPrompt" class="space-y-1.5">
+            <i data-lucide="upload-cloud" class="w-8 h-8 text-indigo-400 mx-auto"></i>
+            <p class="text-sm font-medium text-slate-700 dark:text-[#f5f5f5]">Click, drag & drop, or press <kbd class="px-1.5 py-0.5 rounded bg-white dark:bg-[#1c1c1c] border border-slate-200 dark:border-[#2a2a2a] text-xs font-mono">Ctrl+V</kbd></p>
+            <p class="text-xs text-slate-400 dark:text-[#737373]">PNG, JPG, WebP</p>
+          </div>
+          <div id="previewBox" class="hidden relative">
+            <img id="previewImg" src="" alt="Preview" class="max-h-48 mx-auto rounded-xl object-contain bg-white dark:bg-[#000000] border border-slate-200 dark:border-[#222222]" />
+            <button type="button" id="clearImgBtn" class="absolute top-2 right-2 p-1.5 rounded-lg bg-black/80 text-white hover:bg-rose-600">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+        <p id="imgError" class="hidden text-xs text-rose-400">Please add or paste a screenshot image.</p>
+
+        <!-- Title / Caption (Optional) -->
+        <div>
+          <label for="uploadCaption" class="block text-xs font-semibold mb-1 text-slate-700 dark:text-[#a3a3a3]">Title / Caption (Optional)</label>
+          <input id="uploadCaption" type="text" placeholder="e.g., Thevenin Equivalent PYQ 2024" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#171717] border border-slate-200 dark:border-[#2a2a2a] dark:text-[#f5f5f5] dark:placeholder:text-[#737373] focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+        </div>
+
+        <!-- Subject & Date -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="uploadSubject" class="block text-xs font-semibold mb-1 text-slate-700 dark:text-[#a3a3a3]">Subject</label>
+            <select id="uploadSubject" class="w-full px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#171717] border border-slate-200 dark:border-[#2a2a2a] dark:text-[#f5f5f5] focus:outline-none focus:ring-2 focus:ring-indigo-400"></select>
+          </div>
+          <div>
+            <label for="uploadDate" class="block text-xs font-semibold mb-1 text-slate-700 dark:text-[#a3a3a3]">Date</label>
+            <input id="uploadDate" type="date" required class="w-full px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#171717] border border-slate-200 dark:border-[#2a2a2a] dark:text-[#f5f5f5] focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+          </div>
+        </div>
+
+        <!-- Initial Note from Active User -->
+        <div>
+          <label for="uploadNote" class="block text-xs font-semibold mb-1 text-slate-700 dark:text-[#a3a3a3]">Your Note (Optional)</label>
+          <textarea id="uploadNote" rows="2" placeholder="e.g., Imp for mid-sem, check step 2..." class="w-full px-3 py-2 text-sm rounded-xl bg-slate-50 dark:bg-[#171717] border border-slate-200 dark:border-[#2a2a2a] dark:text-[#f5f5f5] dark:placeholder:text-[#737373] focus:outline-none focus:ring-2 focus:ring-indigo-400 resize-none"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancelUploadBtn" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 dark:text-[#a3a3a3] hover:bg-slate-100 dark:hover:bg-[#1c1c1c]">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white text-sm font-semibold">Save to Dump</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== LIGHTBOX MODAL (PER-PERSON NOTES + DELETE) ==================== -->
+  <div id="lightboxModal" class="fixed inset-0 z-50 hidden items-center justify-center p-2 sm:p-6 bg-black/85 backdrop-blur-xs">
+    <div class="w-full max-w-6xl bg-white dark:bg-[#0a0a0a] rounded-3xl border border-slate-200 dark:border-[#222222] shadow-2xl overflow-hidden fade-up flex flex-col lg:flex-row max-h-[92vh]">
+
+      <!-- Left: Screenshot Viewer -->
+      <div class="relative flex-1 bg-slate-100 dark:bg-[#000000] flex items-center justify-center min-h-[240px] lg:min-h-[520px] p-4 overflow-auto">
+        <img id="lbImage" src="" alt="Screenshot" class="max-w-full max-h-[76vh] object-contain rounded-xl shadow-md transition-transform duration-200 cursor-zoom-in" />
+        <button id="closeLbMobile" class="lg:hidden absolute top-3 right-3 p-2 rounded-full bg-black/80 text-white border border-[#2a2a2a]">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+        <!-- Simple Zoom Pill -->
+        <div class="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1 bg-black/85 text-white text-xs px-2.5 py-1 rounded-full border border-[#2a2a2a]">
+          <button id="zoomOutBtn" class="p-1 hover:text-indigo-400"><i data-lucide="minus" class="w-3.5 h-3.5"></i></button>
+          <span id="zoomLabel" class="font-mono w-10 text-center">100%</span>
+          <button id="zoomInBtn" class="p-1 hover:text-indigo-400"><i data-lucide="plus" class="w-3.5 h-3.5"></i></button>
+        </div>
+      </div>
+
+      <!-- Right: Info, Delete & 3 Separate Friend Notes -->
+      <div class="w-full lg:w-[400px] flex flex-col border-t lg:border-t-0 lg:border-l border-slate-200 dark:border-[#222222] bg-white dark:bg-[#0a0a0a] max-h-[55vh] lg:max-h-[92vh]">
+        <div class="px-5 py-4 border-b border-slate-100 dark:border-[#222222] flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center flex-wrap gap-2 text-xs text-slate-500 dark:text-[#a3a3a3]">
+              <span id="lbSubjectBadge" class="px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 font-semibold"></span>
+              <span id="lbDateLabel"></span>
+            </div>
+            <h4 id="lbCaption" class="text-sm font-bold text-slate-900 dark:text-[#f5f5f5] mt-1.5 truncate"></h4>
+            <p id="lbUploaderLine" class="text-xs text-slate-500 dark:text-[#737373] mt-0.5"></p>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button id="deletePhotoBtn" class="p-1.5 rounded-xl text-rose-500 hover:bg-rose-500/10 transition-colors" title="Delete screenshot">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+            <button id="closeLbDesktop" class="hidden lg:flex p-1.5 rounded-xl text-slate-400 dark:text-[#a3a3a3] hover:bg-slate-100 dark:hover:bg-[#1c1c1c]">
+              <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Inline Delete Confirmation Bar (No alert/confirm!) -->
+        <div id="deleteConfirmBar" class="hidden px-5 py-3 bg-rose-500/10 border-b border-rose-500/20 flex items-center justify-between gap-2">
+          <span class="text-xs font-medium text-rose-600 dark:text-rose-400">Delete this screenshot?</span>
+          <div class="flex items-center gap-2">
+            <button id="cancelDeleteBtn" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-600 dark:text-[#a3a3a3] hover:bg-slate-200 dark:hover:bg-[#1c1c1c]">Cancel</button>
+            <button id="confirmDeleteBtn" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white">Delete</button>
+          </div>
+        </div>
+
+        <!-- 3 Separate Friend Note Boxes -->
+        <div id="lbNotesContainer" class="flex-1 overflow-y-auto p-5 space-y-3.5">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Edit Your Own Note Footer -->
+        <form id="lbNoteForm" class="p-4 border-t border-slate-100 dark:border-[#222222] bg-slate-50/70 dark:bg-[#000000] space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-slate-500 dark:text-[#a3a3a3]">Edit your note as <strong id="lbNoteUserLabel" class="text-slate-900 dark:text-[#f5f5f5]">Sidd</strong>:</span>
+          </div>
+          <textarea
+            id="lbNoteInput"
+            rows="2"
+            placeholder="Write or update your personal note on this question..."
+            class="w-full px-3 py-2 text-sm rounded-xl bg-white dark:bg-[#171717] border border-slate-200 dark:border-[#2a2a2a] dark:text-[#f5f5f5] dark:placeholder:text-[#737373] focus:outline-none focus:ring-2 focus:ring-indigo-400 resize-none"
+          ></textarea>
+          <div class="flex justify-end">
+            <button type="submit" class="px-4 py-1.5 rounded-xl bg-indigo-500 hover:bg-indigo-600 text-white text-xs font-semibold">Save My Note</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-[60] hidden items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#121212] text-[#f5f5f5] border border-[#2a2a2a] text-xs font-semibold shadow-xl">
+    <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+    <span id="toastText">Saved!</span>
+  </div>
+
+  <!-- ==================== SCRIPT ==================== -->
+  <script>
+    const SUBJECTS = [
+      'Maths',
+      'Network Theory',
+      'EMFT',
+      'Signals & Systems',
+      'Electrical Machines',
+      'Power Systems',
+      'Control Systems',
+      'Measurement',
+      'Analog',
+      'Digital',
+      'EDC',
+      'Power Electronics',
+      'Aptitude',
+      'Other'
+    ];
+
+    const FRIENDS = {
+      Sidd:      { name: 'Sidd',      dot: 'bg-indigo-400',  bg: 'bg-indigo-50 dark:bg-indigo-500/10',  border: 'border-indigo-200 dark:border-indigo-500/25',  text: 'text-indigo-700 dark:text-indigo-300',  badge: 'bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-200' },
+      Satvik:    { name: 'Satvik',    dot: 'bg-emerald-400', bg: 'bg-emerald-50 dark:bg-emerald-500/10', border: 'border-emerald-200 dark:border-emerald-500/25', text: 'text-emerald-700 dark:text-emerald-300', badge: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-200' },
+      Sreyanshu: { name: 'Sreyanshu', dot: 'bg-amber-400',   bg: 'bg-amber-50 dark:bg-amber-500/10',    border: 'border-amber-200 dark:border-amber-500/25',    text: 'text-amber-700 dark:text-amber-300',    badge: 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-200' }
+    };
+
+    const STORAGE_KEY = 'triadprep_v3_all_subjects';
+
+    function makeSvg(svg) {
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.trim());
+    }
+
+    const MOCK = {
+      network: makeSvg(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 380" width="640" height="380">
+          <rect width="640" height="380" fill="#000000"/>
+          <rect x="24" y="24" width="592" height="332" rx="14" fill="#121212" stroke="#2a2a2a" stroke-width="2"/>
+          <text x="48" y="64" font-family="Inter,sans-serif" font-size="18" font-weight="700" fill="#f5f5f5">Thevenin Equivalent — Find Vth and Rth at A–B</text>
+          <g stroke="#a3a3a3" stroke-width="2.5" fill="none">
+            <circle cx="110" cy="200" r="28" stroke="#818cf8"/>
+            <path d="M110 172 L110 120 L210 120"/>
+            <rect x="210" y="106" width="64" height="28" rx="4" stroke="#38bdf8"/>
+            <path d="M274 120 L380 120"/>
+            <rect x="366" y="158" width="28" height="72" rx="4" stroke="#38bdf8"/>
+            <path d="M380 120 L380 158"/>
+            <path d="M380 230 L380 272 L110 272 L110 228"/>
+            <path d="M380 120 L485 120"/>
+            <path d="M380 272 L485 272"/>
+            <circle cx="492" cy="120" r="6" fill="#f5f5f5" stroke="none"/>
+            <circle cx="492" cy="272" r="6" fill="#f5f5f5" stroke="none"/>
+          </g>
+          <text x="97" y="206" font-family="monospace" font-size="15" font-weight="700" fill="#c7d2fe">12V</text>
+          <text x="225" y="125" font-family="monospace" font-size="13" fill="#e5e5e5">4Ω</text>
+          <text x="342" y="200" font-family="monospace" font-size="13" fill="#e5e5e5">6Ω</text>
+          <text x="510" y="125" font-family="monospace" font-size="16" font-weight="700" fill="#f5f5f5">A</text>
+          <text x="510" y="277" font-family="monospace" font-size="16" font-weight="700" fill="#f5f5f5">B</text>
+          <rect x="48" y="302" width="544" height="36" rx="8" fill="#0a0a0a" stroke="#222222"/>
+          <text x="68" y="325" font-family="monospace" font-size="15" font-weight="700" fill="#34d399">Vth = 12 × 6/(4+6) = 7.2 V    |    Rth = 4Ω ∥ 6Ω = 2.4 Ω</text>
+        </svg>
+      `),
+      control: makeSvg(`
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 380" width="640" height="380">
+          <rect width="640" height="380" fill="#000000"/>
+          <rect x="24" y="24" width="592" height="332" rx="14" fill="#121212" stroke="#2a2a2a" stroke-width="2"/>
+          <text x="48" y="64" font-family="Inter,sans-serif" font-size="18" font-weight="700" fill="#f5f5f5">Unity Feedback — Steady-State Error &amp; Kp</text>
+          <rect x="48" y="96" width="544" height="62" rx="10" fill="#0a0a0a" stroke="#222222"/>
+          <text x="72" y="133" font-family="monospace" font-size="18" font-weight="700" fill="#a5b4fc">G(s) = K / [ s(s + 2)(s + 4) ]   ,   H(s) = 1</text>
+          <text x="48" y="200" font-family="Inter,sans-serif" font-size="15" font-weight="600" fill="#d4d4d4">Routh-Hurwitz Stability Criterion:</text>
+          <text x="48" y="236" font-family="monospace" font-size="17" fill="#f5f5f5">Characteristic Eq:  s³ + 6s² + 8s + K = 0</text>
+          <text x="48" y="274" font-family="monospace" font-size="17" fill="#34d399" font-weight="700">For stability:  0 &lt; K &lt; 48    (ω_osc = 2√2 rad/s)</text>
+          <text x="48" y="324" font-family="Inter,sans-serif" font-size="13" fill="#a3a3a3">At K = 48, system is marginally stable with sustained oscillations.</text>
+        </svg>
+      `)
+    };
+
+    const TODAY_ISO = '2026-12-26';
+
+    function createInitialComments() {
+      const map = { 'All': [
+        { id: 'sc-all-1', author: 'Sidd', text: 'Added all 14 GATE/semester subjects here. Drop PYQs as we solve them!', time: 'Today, 07:20 AM' }
+      ]};
+      SUBJECTS.forEach(s => { map[s] = []; });
+      map['Network Theory'].push({ id: 'sc-net-1', author: 'Satvik', text: 'Check the Rth shortcut for bridge circuits next.', time: 'Today, 07:10 AM' });
+      map['Control Systems'].push({ id: 'sc-cs-1', author: 'Sreyanshu', text: 'Routh special cases (row of zeros) always come in mid-sem.', time: 'Yesterday, 09:45 PM' });
+      return map;
+    }
+
+    const DEFAULT_STATE = {
+      photos: [
+        {
+          id: 'p-net-1',
+          subject: 'Network Theory',
+          caption: 'Thevenin Equivalent — Vth & Rth',
+          date: '2026-12-26',
+          time: '07:08 AM',
+          uploader: 'Sidd',
+          image: MOCK.network,
+          notes: {
+            Sidd: 'Good warmup numerical before dependent source problems.',
+            Satvik: 'Remember to short voltage sources and open current sources for Rth.',
+            Sreyanshu: ''
+          }
+        },
+        {
+          id: 'p-cs-1',
+          subject: 'Control Systems',
+          caption: 'Routh-Hurwitz Marginal Stability (K range)',
+          date: '2026-12-25',
+          time: '09:30 PM',
+          uploader: 'Sreyanshu',
+          image: MOCK.control,
+          notes: {
+            Sidd: 'Auxiliary eq gives the exact oscillation frequency ω = 2√2.',
+            Satvik: '',
+            Sreyanshu: 'Direct 2-mark PYQ pattern.'
+          }
+        }
+      ],
+      subjectComments: createInitialComments()
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (!parsed.subjectComments) parsed.subjectComments = createInitialComments();
+          if (!parsed.subjectComments['All']) parsed.subjectComments['All'] = [];
+          SUBJECTS.forEach(s => { if (!parsed.subjectComments[s]) parsed.subjectComments[s] = []; });
+          return parsed;
+        }
+      } catch (e) {}
+      return structuredClone(DEFAULT_STATE);
+    }
+
+    let state = loadState();
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    let activeUser = 'Sidd';
+    let activeSubject = 'All';
+    let activePhotoId = null;
+    let uploadedImgUrl = null;
+    let zoom = 1;
+
+    const $ = (id) => document.getElementById(id);
+
+    function escapeHtml(s = '') {
+      return s.replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function showToast(msg) {
+      $('toastText').textContent = msg;
+      $('toast').classList.remove('hidden');
+      $('toast').classList.add('flex');
+      lucide.createIcons();
+      clearTimeout(window._t);
+      window._t = setTimeout(() => {
+        $('toast').classList.add('hidden');
+        $('toast').classList.remove('flex');
+      }, 2200);
+    }
+
+    function formatDateHeader(iso) {
+      if (iso === '2026-12-26') return 'Today — 26 Dec 2026';
+      if (iso === '2026-12-25') return 'Yesterday — 25 Dec 2026';
+      const d = new Date(iso + 'T00:00:00');
+      if (isNaN(d)) return iso;
+      return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    // ---------- Theme ----------
+    const savedTheme = localStorage.getItem('triadprep-theme');
+    if (savedTheme === 'light') {
+      document.documentElement.classList.remove('dark');
+    } else {
+      document.documentElement.classList.add('dark');
+    }
+    $('themeToggle').addEventListener('click', () => {
+      document.documentElement.classList.toggle('dark');
+      localStorage.setItem('triadprep-theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
+    });
+
+    // ---------- Active User Switch ----------
+    function setActiveUser(u) {
+      activeUser = u;
+      document.querySelectorAll('.user-btn').forEach(btn => {
+        const active = btn.dataset.user === u;
+        btn.className = `user-btn px-3 py-1 rounded-full text-xs font-semibold transition-all flex items-center gap-1.5 ${
+          active ? 'bg-white dark:bg-[#1c1c1c] text-slate-900 dark:text-[#f5f5f5] shadow-sm' : 'text-slate-500 dark:text-[#737373] hover:text-slate-900 dark:hover:text-[#f5f5f5]'
+        }`;
+      });
+      $('mobileUserSelect').value = u;
+      $('uploadAsText').textContent = u;
+      $('commentAuthorDot').className = `w-2.5 h-2.5 rounded-full ${FRIENDS[u].dot} shrink-0`;
+      const commentScope = activeSubject === 'All' ? 'General' : activeSubject;
+      $('subjectCommentInput').placeholder = `Write a comment in ${commentScope} as ${u}...`;
+      if (activePhotoId) {
+        const p = state.photos.find(x => x.id === activePhotoId);
+        if (p) renderLightbox(p);
+      }
+    }
+
+    document.querySelectorAll('.user-btn').forEach(b => b.addEventListener('click', () => setActiveUser(b.dataset.user)));
+    $('mobileUserSelect').addEventListener('change', (e) => setActiveUser(e.target.value));
+
+    // ---------- Subject Filter Pills ----------
+    function renderSubjectTabs() {
+      const allTabs = ['All', ...SUBJECTS];
+      $('subjectTabs').innerHTML = allTabs.map(sub => {
+        const count = sub === 'All'
+          ? state.photos.length
+          : state.photos.filter(p => p.subject === sub).length;
+        const active = sub === activeSubject;
+        return `
+          <button data-sub="${escapeHtml(sub)}" class="px-3.5 py-1.5 rounded-xl text-xs sm:text-[13px] font-semibold whitespace-nowrap transition-all border ${
+            active
+              ? 'bg-slate-900 text-white border-slate-900 dark:bg-[#f5f5f5] dark:text-[#000000] dark:border-[#f5f5f5] shadow-sm'
+              : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200 dark:bg-[#121212] dark:text-[#a3a3a3] dark:border-[#222222] dark:hover:bg-[#1c1c1c] dark:hover:text-[#f5f5f5] dark:hover:border-[#2a2a2a]'
+          }">
+            ${escapeHtml(sub)} (${count})
+          </button>
+        `;
+      }).join('');
+
+      $('subjectTabs').querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeSubject = btn.dataset.sub;
+          renderAll();
+        });
+      });
+
+      $('uploadSubject').innerHTML = SUBJECTS.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join('');
+      $('uploadSubject').value = activeSubject === 'All' ? SUBJECTS[0] : activeSubject;
+    }
+
+    // ---------- Date-Grouped Photo Dump ----------
+    function renderPhotoDump() {
+      const list = activeSubject === 'All'
+        ? state.photos
+        : state.photos.filter(p => p.subject === activeSubject);
+
+      $('currentSubjectTitle').textContent = activeSubject === 'All' ? 'All Subjects' : activeSubject;
+      $('currentSubjectMeta').textContent = `${list.length} screenshot${list.length === 1 ? '' : 's'} • Grouped by date • Click any image to view or add your note`;
+
+      const container = $('photoDumpContainer');
+      const empty = $('emptyState');
+
+      if (list.length === 0) {
+        container.innerHTML = '';
+        empty.classList.remove('hidden');
+        lucide.createIcons();
+        return;
+      }
+      empty.classList.add('hidden');
+
+      const groups = {};
+      list.forEach(p => {
+        if (!groups[p.date]) groups[p.date] = [];
+        groups[p.date].push(p);
+      });
+      const sortedDates = Object.keys(groups).sort((a, b) => b.localeCompare(a));
+
+      container.innerHTML = sortedDates.map(date => {
+        const items = groups[date];
+        return `
+          <div class="space-y-3.5 fade-up">
+            <!-- Date Header -->
+            <div class="flex items-center gap-3">
+              <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-200/70 dark:bg-[#121212] border border-transparent dark:border-[#222222] text-xs font-bold text-slate-700 dark:text-[#f5f5f5]">
+                <i data-lucide="calendar" class="w-3.5 h-3.5 text-indigo-400"></i>
+                ${formatDateHeader(date)}
+              </div>
+              <div class="h-px flex-1 bg-slate-200/80 dark:bg-[#222222]"></div>
+              <span class="text-[11px] text-slate-400 dark:text-[#737373] font-medium">${items.length} photo${items.length === 1 ? '' : 's'}</span>
+            </div>
+
+            <!-- Responsive Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              ${items.map(p => {
+                const f = FRIENDS[p.uploader] || FRIENDS.Sidd;
+                const noteAuthors = Object.keys(p.notes || {}).filter(k => (p.notes[k] || '').trim());
+                return `
+                  <article data-photo-id="${p.id}" class="group bg-white dark:bg-[#0a0a0a] rounded-2xl border border-slate-200/90 dark:border-[#222222] overflow-hidden cursor-pointer hover:border-indigo-400 dark:hover:border-[#3a3a3a] hover:shadow-lg transition-all flex flex-col">
+                    <div class="aspect-[16/10] bg-slate-100 dark:bg-[#000000] overflow-hidden border-b border-slate-100 dark:border-[#222222] relative">
+                      <img src="${p.image}" alt="${escapeHtml(p.caption || p.subject)}" class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300" loading="lazy" />
+                      <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold shadow-sm ${f.badge}">
+                        ${escapeHtml(p.uploader)}
+                      </span>
+                      <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-black/80 text-[#f5f5f5] border border-[#2a2a2a] backdrop-blur-xs">
+                        ${escapeHtml(p.subject)}
+                      </span>
+                    </div>
+                    <div class="px-3.5 py-3 flex items-center justify-between gap-2 text-xs">
+                      <div class="min-w-0">
+                        <p class="font-semibold text-slate-800 dark:text-[#f5f5f5] truncate">${escapeHtml(p.caption || p.subject)}</p>
+                        <p class="text-[11px] text-slate-500 dark:text-[#737373] mt-0.5">${escapeHtml(p.time || '')}</p>
+                      </div>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        ${noteAuthors.length > 0
+                          ? `<div class="flex items-center gap-1 text-slate-600 dark:text-[#a3a3a3] font-medium">
+                              <i data-lucide="sticky-note" class="w-3.5 h-3.5 text-indigo-400"></i>
+                              <span>${noteAuthors.length}</span>
+                              <span class="flex -space-x-1 ml-0.5">${noteAuthors.map(a => `<span class="w-2.5 h-2.5 rounded-full ${FRIENDS[a].dot} ring-1 ring-white dark:ring-[#0a0a0a]" title="${a}'s note"></span>`).join('')}</span>
+                            </div>`
+                          : `<span class="text-slate-400 dark:text-[#737373]">Add note</span>`
+                        }
+                      </div>
+                    </div>
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('[data-photo-id]').forEach(card => {
+        card.addEventListener('click', () => openLightbox(card.dataset.photoId));
+      });
+      lucide.createIcons();
+    }
+
+    // ---------- Subject-Wise Comments ----------
+    function renderSubjectComments() {
+      const comments = state.subjectComments[activeSubject] || [];
+      const scopeLabel = activeSubject === 'All' ? 'General (All Subjects)' : activeSubject;
+      $('commentsHeaderTitle').textContent = `${scopeLabel} — Discussion`;
+      $('commentsCountBadge').textContent = `${comments.length} comment${comments.length === 1 ? '' : 's'}`;
+      $('jumpCommentsText').textContent = `${activeSubject === 'All' ? 'General' : activeSubject} Comments (${comments.length})`;
+      $('subjectCommentInput').placeholder = `Write a comment in ${activeSubject === 'All' ? 'General' : activeSubject} as ${activeUser}...`;
+
+      const listEl = $('subjectCommentsList');
+      if (comments.length === 0) {
+        listEl.innerHTML = `<p class="text-center text-xs text-slate-400 dark:text-[#737373] py-6">No comments in ${escapeHtml(scopeLabel)} yet. Start the discussion!</p>`;
+      } else {
+        listEl.innerHTML = comments.map(c => {
+          const f = FRIENDS[c.author] || FRIENDS.Sidd;
+          return `
+            <div class="flex gap-2.5 fade-up">
+              <div class="w-7 h-7 rounded-full ${f.dot} text-black text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">${c.author.slice(0, 2).toUpperCase()}</div>
+              <div class="flex-1 bg-white dark:bg-[#121212] rounded-2xl rounded-tl-sm px-3.5 py-2.5 border border-slate-200/70 dark:border-[#222222]">
+                <div class="flex items-center justify-between gap-2 mb-0.5">
+                  <span class="text-xs font-bold text-slate-900 dark:text-[#f5f5f5]">${escapeHtml(c.author)}</span>
+                  <span class="text-[10px] text-slate-400 dark:text-[#737373]">${escapeHtml(c.time)}</span>
+                </div>
+                <p class="text-sm text-slate-700 dark:text-[#d4d4d4] leading-relaxed">${escapeHtml(c.text)}</p>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+      lucide.createIcons();
+    }
+
+    $('subjectCommentForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const text = $('subjectCommentInput').value.trim();
+      if (!text) return;
+      if (!state.subjectComments[activeSubject]) state.subjectComments[activeSubject] = [];
+      const timeStr = 'Today, ' + new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+      state.subjectComments[activeSubject].push({
+        id: 'sc' + Date.now(),
+        author: activeUser,
+        text,
+        time: timeStr
+      });
+      saveState();
+      $('subjectCommentInput').value = '';
+      renderSubjectComments();
+      $('subjectCommentsList').scrollTop = $('subjectCommentsList').scrollHeight;
+      showToast(`Posted in ${activeSubject === 'All' ? 'General' : activeSubject}`);
+    });
+
+    // ---------- Lightbox & Per-Person Notes + Delete ----------
+    function openLightbox(id) {
+      const p = state.photos.find(x => x.id === id);
+      if (!p) return;
+      activePhotoId = id;
+      zoom = 1;
+      applyZoom();
+      $('deleteConfirmBar').classList.add('hidden');
+      renderLightbox(p);
+      $('lightboxModal').classList.remove('hidden');
+      $('lightboxModal').classList.add('flex');
+      document.body.classList.add('overflow-hidden');
+      lucide.createIcons();
+    }
+
+    function closeLightbox() {
+      $('lightboxModal').classList.add('hidden');
+      $('lightboxModal').classList.remove('flex');
+      document.body.classList.remove('overflow-hidden');
+      $('deleteConfirmBar').classList.add('hidden');
+      activePhotoId = null;
+    }
+
+    function renderLightbox(p) {
+      $('lbImage').src = p.image;
+      $('lbSubjectBadge').textContent = p.subject;
+      $('lbDateLabel').textContent = formatDateHeader(p.date);
+      $('lbCaption').textContent = p.caption || p.subject;
+      $('lbUploaderLine').textContent = `Dropped by ${p.uploader} • ${p.time || ''}`;
+      $('lbNoteUserLabel').textContent = activeUser;
+      $('lbNoteInput').value = (p.notes && p.notes[activeUser]) ? p.notes[activeUser] : '';
+
+      $('lbNotesContainer').innerHTML = ['Sidd', 'Satvik', 'Sreyanshu'].map(name => {
+        const f = FRIENDS[name];
+        const noteText = (p.notes && p.notes[name]) ? p.notes[name].trim() : '';
+        return `
+          <div class="p-3.5 rounded-2xl border ${f.bg} ${f.border}">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="inline-flex items-center gap-1.5 text-xs font-bold ${f.text}">
+                <span class="w-2 h-2 rounded-full ${f.dot}"></span> ${name}’s Note
+              </span>
+              ${name === activeUser ? `<span class="text-[10px] font-semibold uppercase tracking-wide opacity-65">You</span>` : ''}
+            </div>
+            <p class="text-sm ${noteText ? 'text-slate-800 dark:text-slate-200' : 'text-slate-400 italic'} leading-relaxed">
+              ${noteText ? escapeHtml(noteText) : `No note from ${name} yet.`}
+            </p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    $('lbNoteForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!activePhotoId) return;
+      const p = state.photos.find(x => x.id === activePhotoId);
+      if (!p.notes) p.notes = {};
+      p.notes[activeUser] = $('lbNoteInput').value.trim();
+      saveState();
+      renderLightbox(p);
+      renderPhotoDump();
+      showToast(`Saved ${activeUser}'s note`);
+    });
+
+    // Inline Delete handlers
+    $('deletePhotoBtn').addEventListener('click', () => {
+      $('deleteConfirmBar').classList.toggle('hidden');
+    });
+    $('cancelDeleteBtn').addEventListener('click', () => {
+      $('deleteConfirmBar').classList.add('hidden');
+    });
+    $('confirmDeleteBtn').addEventListener('click', () => {
+      if (!activePhotoId) return;
+      state.photos = state.photos.filter(p => p.id !== activePhotoId);
+      saveState();
+      closeLightbox();
+      renderAll();
+      showToast('Screenshot deleted');
+    });
+
+    $('closeLbDesktop').addEventListener('click', closeLightbox);
+    $('closeLbMobile').addEventListener('click', closeLightbox);
+    $('lightboxModal').addEventListener('click', (e) => { if (e.target === $('lightboxModal')) closeLightbox(); });
+
+    function applyZoom() {
+      $('lbImage').style.transform = `scale(${zoom})`;
+      $('zoomLabel').textContent = Math.round(zoom * 100) + '%';
+    }
+    $('zoomInBtn').addEventListener('click', () => { zoom = Math.min(2.5, zoom + 0.25); applyZoom(); });
+    $('zoomOutBtn').addEventListener('click', () => { zoom = Math.max(0.75, zoom - 0.25); applyZoom(); });
+    $('lbImage').addEventListener('click', () => { zoom = zoom >= 1.5 ? 1 : 1.75; applyZoom(); });
+
+    // ---------- Upload Modal ----------
+    function openUpload() {
+      $('uploadSubject').value = activeSubject === 'All' ? SUBJECTS[0] : activeSubject;
+      $('uploadDate').value = TODAY_ISO;
+      $('uploadAsText').textContent = activeUser;
+      $('uploadModal').classList.remove('hidden');
+      $('uploadModal').classList.add('flex');
+      lucide.createIcons();
+    }
+    function closeUpload() {
+      $('uploadModal').classList.add('hidden');
+      $('uploadModal').classList.remove('flex');
+      $('uploadForm').reset();
+      uploadedImgUrl = null;
+      $('previewBox').classList.add('hidden');
+      $('dropPrompt').classList.remove('hidden');
+      $('imgError').classList.add('hidden');
+    }
+
+    $('openUploadBtn').addEventListener('click', openUpload);
+    $('emptyUploadBtn').addEventListener('click', openUpload);
+    $('closeUploadModal').addEventListener('click', closeUpload);
+    $('cancelUploadBtn').addEventListener('click', closeUpload);
+
+    function handleFile(file) {
+      if (!file || !file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        uploadedImgUrl = e.target.result;
+        $('previewImg').src = uploadedImgUrl;
+        $('dropPrompt').classList.add('hidden');
+        $('previewBox').classList.remove('hidden');
+        $('imgError').classList.add('hidden');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    $('dropZone').addEventListener('click', (e) => {
+      if (!e.target.closest('#clearImgBtn')) $('fileInput').click();
+    });
+    $('fileInput').addEventListener('change', (e) => { if (e.target.files[0]) handleFile(e.target.files[0]); });
+    $('clearImgBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      uploadedImgUrl = null;
+      $('fileInput').value = '';
+      $('previewBox').classList.add('hidden');
+      $('dropPrompt').classList.remove('hidden');
+    });
+
+    ['dragenter', 'dragover'].forEach(ev => $('dropZone').addEventListener(ev, (e) => { e.preventDefault(); $('dropZone').classList.add('border-indigo-400'); }));
+    ['dragleave', 'drop'].forEach(ev => $('dropZone').addEventListener(ev, (e) => { e.preventDefault(); $('dropZone').classList.remove('border-indigo-400'); }));
+    $('dropZone').addEventListener('drop', (e) => { if (e.dataTransfer.files[0]) handleFile(e.dataTransfer.files[0]); });
+
+    window.addEventListener('paste', (e) => {
+      if ($('uploadModal').classList.contains('hidden')) return;
+      for (const item of e.clipboardData?.items || []) {
+        if (item.type.startsWith('image/')) {
+          handleFile(item.getAsFile());
+          showToast('Screenshot pasted!');
+          break;
+        }
+      }
+    });
+
+    $('uploadForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!uploadedImgUrl) { $('imgError').classList.remove('hidden'); return; }
+      const sub = $('uploadSubject').value;
+      const caption = $('uploadCaption').value.trim();
+      const date = $('uploadDate').value;
+      const noteText = $('uploadNote').value.trim();
+      const notes = { Sidd: '', Satvik: '', Sreyanshu: '' };
+      if (noteText) notes[activeUser] = noteText;
+
+      state.photos.unshift({
+        id: 'p' + Date.now(),
+        subject: sub,
+        caption,
+        date,
+        time: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }),
+        uploader: activeUser,
+        image: uploadedImgUrl,
+        notes
+      });
+      saveState();
+      activeSubject = sub;
+      closeUpload();
+      renderAll();
+      showToast(`Dropped in ${sub}`);
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (!$('lightboxModal').classList.contains('hidden')) closeLightbox();
+        else if (!$('uploadModal').classList.contains('hidden')) closeUpload();
+      }
+    });
+
+    function renderAll() {
+      renderSubjectTabs();
+      renderPhotoDump();
+      renderSubjectComments();
+    }
+
+    setActiveUser('Sidd');
+    renderAll();
+    lucide.createIcons();
+  </script>
+</body>
+</html>
